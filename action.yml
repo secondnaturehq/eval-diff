@@ -1,0 +1,42 @@
+name: Tracehare eval diff
+description: Compare eval files and report regressions on a pull request.
+inputs:
+  baseline:
+    description: Baseline file path or git:<ref>:<path>.
+    required: true
+  candidate:
+    description: Candidate eval file path.
+    required: true
+  promptfoo:
+    description: Set to true to compare Promptfoo exports separately for each prompt.
+    default: "false"
+  history:
+    description: Folder of earlier eval files.
+    required: false
+  fail-on:
+    description: Exit with a finding for worse, or always report with never.
+    default: never
+  tracehare-url:
+    description: >-
+      Optional Tracehare address, starting with https://. With tracehare-key, the Action writes
+      only the job summary once Tracehare's GitHub App has commented on the pull request for this
+      commit. An http:// address is ignored with a warning. Defaults to TRACEHARE_URL.
+    required: false
+  tracehare-key:
+    description: Optional Tracehare project key. Defaults to TRACEHARE_KEY.
+    required: false
+runs:
+  using: composite
+  steps:
+    - name: Compare eval files
+      shell: bash
+      env:
+        TRACEHARE_ACTION_BASELINE: ${{ inputs.baseline }}
+        TRACEHARE_ACTION_CANDIDATE: ${{ inputs.candidate }}
+        TRACEHARE_ACTION_PROMPTFOO: ${{ inputs.promptfoo }}
+        TRACEHARE_ACTION_HISTORY: ${{ inputs.history }}
+        TRACEHARE_ACTION_FAIL_ON: ${{ inputs.fail-on }}
+        TRACEHARE_ACTION_TOKEN: ${{ github.token }}
+        TRACEHARE_ACTION_URL: ${{ inputs.tracehare-url }}
+        TRACEHARE_ACTION_KEY: ${{ inputs.tracehare-key }}
+      run: uv run --no-project --python 3.12 python "$GITHUB_ACTION_PATH/report.py"
