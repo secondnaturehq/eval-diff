@@ -1,15 +1,32 @@
-name: Test
-on: [push, pull_request]
+name: Compare evals
+on: pull_request
 permissions:
   contents: read
+  pull-requests: write
 jobs:
-  test:
+  worse:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-python@83679a892e2d95755f2dac6acb0bfd1e9ac5d548 # v6.1.0
+      - uses: astral-sh/setup-uv@v10.4.0
+      - uses: secondnaturehq/eval-diff@main
         with:
-          python-version: '3.12'
-      - run: python -m unittest -v
+          baseline: before.jsonl
+          candidate: after.jsonl
+          fail-on: worse
+  same:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.4.0
+      - uses: secondnaturehq/eval-diff@main
+        with:
+          baseline: before.jsonl
+          candidate: before.jsonl
+          fail-on: worse
